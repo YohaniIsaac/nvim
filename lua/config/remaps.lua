@@ -360,7 +360,8 @@ vim.api.nvim_create_autocmd("OptionSet", {
 })
 
 -- Diff current file (working tree/HEAD) against a revision you type in (e.g. upstream/dev)
-vim.keymap.set("n", "<leader>gd", function()
+-- NOTE: kept off <leader>gd on purpose -- that combo is reserved for LSP go-to-definition
+vim.keymap.set("n", "<leader>gr", function()
     local rev = vim.fn.input("Diff against revision: ", "upstream/dev")
     if rev ~= "" then
         vim.cmd("Gvdiffsplit " .. rev)
@@ -379,6 +380,18 @@ vim.keymap.set("n", "<leader>gH", ":Gedit HEAD:%<CR>",
 -- Merge conflict resolution: 3-way vertical diff split
 vim.keymap.set("n", "<leader>gm", ":Gvdiffsplit!<CR>",
     vim.tbl_extend('force', git_opts, { desc = "Resolve merge conflict (3-way vertical diff)" }))
+
+-- ============================================
+-- DIFFVIEW - MULTI-FILE DIFF (WORKING TREE vs HEAD)
+-- ============================================
+
+-- Open a file panel with ALL changed files; select one to see its side-by-side diff
+vim.keymap.set("n", "<leader>gD", ":DiffviewOpen<CR>",
+    vim.tbl_extend('force', git_opts, { desc = "Diffview: all changed files vs HEAD" }))
+
+-- Close the Diffview panel/tab
+vim.keymap.set("n", "<leader>gq", ":DiffviewClose<CR>",
+    vim.tbl_extend('force', git_opts, { desc = "Close Diffview" }))
 
 -- ============================================
 -- WINDOW PICKER - VISUAL WINDOW SELECTION

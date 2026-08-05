@@ -230,7 +230,7 @@ Gestión de Language Servers (Lua, C/C++, CMake, CSS, HTML).
 
 **Uso:**
 - `K` - Documentación (hover)
-- `gd` - Ir a definición
+- `gd` / `<leader>gd` - Ir a definición
 - `gr` - Mostrar referencias
 
 #### **nvim-cmp**
@@ -511,11 +511,23 @@ Herramienta Git integrada.
 Comandos para comparar revisiones y resolver conflictos de merge/rebase con vistas verticales sincronizadas (scroll y cursor bindeados) y sin folds (siempre se ve el archivo completo).
 
 **Uso:**
-- `<leader>gd` - Pide una revisión (por defecto `upstream/dev`) y abre un diff vertical del archivo actual contra ella
+- `<leader>gr` - Pide una revisión (por defecto `upstream/dev`) y abre un diff vertical del archivo actual contra ella
 - `<leader>gU` - Diff vertical rápido del archivo actual contra `upstream/dev`
 - `<leader>gH` - Carga la versión `HEAD` del archivo actual en el buffer (útil antes de diffear si hay cambios sin commitear)
 - `<leader>gm` - Resolver conflicto de merge/rebase: abre el 3-way diff vertical (`Gvdiffsplit!`)
 - `zR` - Desplegar todos los folds en la ventana de diff actual (ya aplicado automáticamente al entrar en modo diff)
+
+Nota: `Gvdiffsplit` diffea solo el buffer/archivo actual, no todos los archivos modificados a la vez. Para ver todos los cambios del repo, usa Diffview (abajo).
+
+Nota: `<leader>gd` está reservado para "ir a definición" (LSP), no para diff — por eso este comando vive en `<leader>gr`.
+
+#### **Diffview (todos los archivos modificados)**
+Vista multi-archivo: panel lateral con la lista de archivos cambiados (working tree vs HEAD) y diff side-by-side al seleccionar cada uno.
+
+**Uso:**
+- `<leader>gD` - Abrir Diffview con todos los archivos modificados
+- `<leader>gq` - Cerrar Diffview
+- Dentro del panel de archivos: `Enter` para abrir el diff de ese archivo, `j`/`k` para navegar la lista, `]c`/`[c` para saltar entre hunks dentro del diff
 
 #### **LazyGit**
 Interfaz gráfica de Git.
@@ -743,6 +755,12 @@ Emojis animados en pantalla (diversión).
 | `<leader>gs` | Git status |
 | `<leader>gb` | Ver ramas |
 | `<leader>gv` (visual) | Git blame flotante |
+| `<leader>gr` | Diff archivo actual contra revisión (pide input) |
+| `<leader>gU` | Diff archivo actual contra `upstream/dev` |
+| `<leader>gH` | Cargar versión HEAD del archivo actual |
+| `<leader>gm` | Resolver conflicto (3-way diff) |
+| `<leader>gD` | Diffview: todos los archivos modificados vs HEAD |
+| `<leader>gq` | Cerrar Diffview |
 
 ### Traducción
 
@@ -774,7 +792,7 @@ Emojis animados en pantalla (diversión).
 | Atajo | Acción |
 |-------|--------|
 | `K` | Documentación |
-| `gd` | Ir a definición |
+| `gd` / `<leader>gd` | Ir a definición |
 | `gr` | Ver referencias |
 | `Tab` | Siguiente sugerencia |
 | `Shift+Tab` | Sugerencia anterior |

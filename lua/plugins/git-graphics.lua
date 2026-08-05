@@ -22,4 +22,17 @@ return {
         config = function()
         end,
     },
+
+    -- ============================================
+    -- DIFFVIEW.NVIM - MULTI-FILE DIFF WITH FILE PANEL
+    -- ============================================
+    {
+        "sindrets/diffview.nvim",
+        cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory" },
+        config = function()
+            require("diffview").setup({
+                enhanced_diff_hl = true,
+            })
+        end,
+    },
 }
