@@ -143,7 +143,6 @@ return {
                 disabled_filetypes = {
                     "TelescopePrompt",
                     "NvimTree",
-                    "neo-tree",
                 },
             })
 

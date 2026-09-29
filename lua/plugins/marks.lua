@@ -38,7 +38,7 @@ return {
 
         -- Characters to exclude from marks
         excluded_filetypes = {
-            "neo-tree",
+            "NvimTree",
             "TelescopePrompt",
             "alpha",
             "dashboard",

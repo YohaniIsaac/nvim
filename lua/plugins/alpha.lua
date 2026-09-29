@@ -58,10 +58,11 @@ return {
         -- ============================================
         -- Default buttons (for work environment)
         local default_buttons = {
-            dashboard.button("󰇘", "  Oxycontroller", ":Neotree /home/yt/git/oxycontroller <CR>"),
-            dashboard.button("󰇘", "  Zephyr innovex", ":Neotree /home/yt/git/zephyr_innovex <CR>"),
-            dashboard.button("󰇘", "  Git Proyects", ":Neotree /home/yt/git <CR>"),
-            dashboard.button("󰇘", "  Neovim config", ":Neotree /home/yt/.config/nvim <CR>"),
+            dashboard.button("󰇘", "  Oxycontroller", ":NvimTreeOpen /home/yt/git/oxycontroller <CR>"),
+            dashboard.button("󰇘", "  Zephyr innovex", ":NvimTreeOpen /home/yt/git/zephyr_innovex <CR>"),
+            dashboard.button("󰇘", "  App Console", ":NvimTreeOpen /home/yt/git/app_console <CR>"),
+            dashboard.button("󰇘", "  Git Proyects", ":NvimTreeOpen /home/yt/git <CR>"),
+            dashboard.button("󰇘", "  Neovim config", ":NvimTreeOpen /home/yt/.config/nvim <CR>"),
         }
 
         -- Try to load local configuration
