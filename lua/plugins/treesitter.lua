@@ -9,7 +9,7 @@ return {
             -- ============================================
             -- LANGUAGE PARSERS
             -- ============================================
-            ensure_installed = {"python", "lua", "c", "javascript", "cmake", "yaml"},
+            ensure_installed = {"python", "lua", "c", "javascript", "cmake", "yaml", "kotlin", "groovy"},
 
             -- ============================================
             -- MODULES

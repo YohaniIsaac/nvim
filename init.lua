@@ -1,5 +1,7 @@
+require("config.java-env")
 require("config.lazy")
 require("config.set")
 require("config.remaps")
 require("config.python-setup")
 require("config.lsp-diagnostics")
+require("config.gradle")
