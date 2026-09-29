@@ -19,7 +19,6 @@
   - [LSP y Autocompletado](#lsp-y-autocompletado)
     - [Mason + LSP Config](#mason--lsp-config)
     - [nvim-cmp](#nvim-cmp)
-    - [CoC](#coc-conquer-of-completion)
   - [Kotlin / Android (Gradle)](#kotlin--android-gradle)
   - [Edición de Código](#edición-de-código)
     - [Búsqueda y Reemplazo](#búsqueda-y-reemplazo)
@@ -270,9 +269,6 @@ Motor de autocompletado inteligente.
 - `Enter` - Confirmar selección
 - `Ctrl+Space` - Forzar autocompletado
 - `Ctrl+e` - Cerrar menú
-
-#### **CoC (Conquer of Completion)**
-**Deshabilitado** (`enabled = false` en `lua/plugins/neoclide.lua`): el LSP lo maneja `nvim-lspconfig`. Se conserva la configuración (con `coc-clangd`) por si se quiere volver a usar.
 
 ---
 
