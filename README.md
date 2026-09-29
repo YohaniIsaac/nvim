@@ -10,9 +10,9 @@
   - [Verificación de LaTeX](#verificación-de-latex)
 - [Plugins](#plugins)
   - [Explorador de Archivos](#explorador-de-archivos)
-    - [Neo-tree](#neo-tree)
+    - [nvim-tree](#nvim-tree)
   - [Búsqueda y Navegación](#búsqueda-y-navegación)
-    - [Telescope](#telescope)
+    - [Snacks Picker](#snacks-picker)
     - [Harpoon](#harpoon)
     - [Marks.nvim](#marksnvim---marcas-visuales)
     - [FZF](#fzf)
@@ -20,6 +20,7 @@
     - [Mason + LSP Config](#mason--lsp-config)
     - [nvim-cmp](#nvim-cmp)
     - [CoC](#coc-conquer-of-completion)
+  - [Kotlin / Android (Gradle)](#kotlin--android-gradle)
   - [Edición de Código](#edición-de-código)
     - [Búsqueda y Reemplazo](#búsqueda-y-reemplazo)
     - [Comment.nvim](#commentnvim)
@@ -34,13 +35,17 @@
   - [Git](#git)
     - [Vim Fugitive](#vim-fugitive)
     - [Diff / Resolución de conflictos](#diff--resolución-de-conflictos)
+    - [Diffview](#diffview-todos-los-archivos-modificados)
     - [Git Blame](#git-blame)
   - [Apariencia](#apariencia)
     - [Barbar](#barbar)
+    - [Tema, statusline y efectos](#tema-statusline-y-efectos)
   - [Utilidades](#utilidades)
+    - [Trouble](#trouble)
+    - [Fidget](#fidget)
     - [Translate.nvim](#translatenvim)
     - [Code Checker](#code-checker-oxycontroller)
-    - [Markdown Preview](#markdown-preview)
+    - [Render Markdown](#render-markdown)
     - [Snacks.nvim](#snacksnvim)
     - [Window Picker](#window-picker)
     - [Duck](#duck)
@@ -54,6 +59,7 @@
   - [Traducción](#traducción)
   - [Python (atajos)](#python-1)
   - [LSP (atajos)](#lsp)
+  - [Kotlin / Gradle (atajos)](#kotlin--gradle)
   - [Markdown](#markdown)
   - [Utilidades (atajos)](#utilidades-1)
   - [Snacks.nvim (atajos)](#snacksnvim-1)
@@ -73,12 +79,14 @@ sudo pacman -S git curl nodejs npm python python-pip ripgrep fd
 # LaTeX (texlive completo)
 sudo pacman -S texlive-most texlive-lang texlive-binextra
 
-# Visualizador PDF
-sudo pacman -S okular
+# Visor PDF (Zathura), soporte Python y neovim-remote (inverse search de LaTeX)
+./install-deps.sh
 
 # Herramientas opcionales
 sudo pacman -S clang cmake
 ```
+
+`install-deps.sh` (en la raíz de este repo) instala `zathura`, `zathura-pdf-mupdf` y `python-pynvim` con pacman, y `neovim-remote` (`nvr`) desde AUR con yay.
 
 #### **Ubuntu/Debian**
 ```bash
@@ -89,8 +97,9 @@ sudo apt install git curl nodejs npm python3 python3-pip ripgrep fd-find
 # LaTeX (texlive completo)
 sudo apt install texlive-full texlive-lang-spanish chktex
 
-# Visualizador PDF
-sudo apt install okular
+# Visor PDF, soporte Python y neovim-remote
+sudo apt install zathura python3-pynvim
+pip install --user neovim-remote
 
 # Herramientas opcionales
 sudo apt install clang cmake
@@ -98,11 +107,14 @@ sudo apt install clang cmake
 
 ### Configuración de Neovim
 
-1. **Instalar Language Servers** (desde Neovim)
+1. **Language Servers**: se instalan solos al abrir Neovim (`mason-lspconfig` con `ensure_installed`):
+   `lua_ls`, `clangd`, `cssls`, `html`, `texlab` y `kotlin_language_server`.
+   Para revisar o instalar otros manualmente:
    ```vim
    :Mason
    ```
-   Selecciona e instala: `lua_ls`, `clangd`, `texlab`, `html`, `cssls`
+2. **Kotlin / Gradle** necesitan un JDK. Si `java` no está en el `PATH`, `lua/config/java-env.lua` usa el JDK que trae Android Studio (`/opt/android-studio/jbr`) y define `ANDROID_HOME` (por defecto `~/Android/Sdk`).
+3. **Botones locales del dashboard**: los accesos de Alpha se pueden sobreescribir por máquina en `lua/local/dashboard_buttons.lua` (ignorado por git).
 
 ### Verificación de LaTeX
 
@@ -114,9 +126,15 @@ latex --version
 # Verificar ChkTeX
 chktex --version
 
+# Verificar Zathura y neovim-remote
+zathura --version
+nvr --version
+
 # Verificar texlab (después de instalar desde Mason)
 ~/.local/share/nvim/mason/bin/texlab --version
 ```
+
+También puedes correr `:LaTeXDebug` dentro de Neovim para ver qué detecta la configuración.
 
 ---
 
@@ -124,46 +142,51 @@ chktex --version
 
 ### Explorador de Archivos
 
-#### **Neo-tree**
-Explorador de archivos moderno con soporte para Git.
+#### **nvim-tree**
+Explorador de archivos con estado de Git y diagnósticos. Reemplazó a Neo-tree porque agrupa las cadenas de carpetas con un solo hijo en una sola línea (como las *compact folders* de VSCode): `core/model/src/kotlin/com/...` se ve en una línea en vez de 8 niveles.
 
 **Uso básico:**
-- `Ctrl+n` - Abrir/cerrar Neo-tree
-- `Enter` - Abrir archivo
-- `O` - Abrir con selector de ventana
-- `H` - Mostrar/ocultar archivos ocultos
-- `F5` - Refrescar vista
+- `Ctrl+n` - Abrir/cerrar nvim-tree
+- `Enter` / `o` - Abrir archivo (si hay varias ventanas, pregunta en cuál con el selector de ventanas)
+- `Ctrl+v` / `Ctrl+x` - Abrir en split vertical / horizontal
+- `H` - Mostrar/ocultar dotfiles (se muestran por defecto)
+- `I` - Mostrar/ocultar archivos ignorados por git
+- `R` - Refrescar vista
+- `-` - Subir al directorio padre
 
 **Gestión de archivos:**
 - `a` - Crear nuevo archivo (termina con `/` para crear carpeta)
 - `d` - Eliminar archivo/carpeta (pide confirmación)
 - `r` - Renombrar archivo/carpeta
 - `c` - Copiar archivo
-- `m` - Mover/cortar archivo
+- `x` - Cortar archivo
 - `p` - Pegar archivo copiado/cortado
-- `y` - Copiar ruta al clipboard
+- `y` / `Y` / `gy` - Copiar nombre / ruta relativa / ruta absoluta
 
 **Ayuda:**
-- `?` - Ver todos los comandos disponibles
+- `g?` - Ver todos los comandos disponibles
+
+El árbol sigue al archivo abierto (`update_focused_file`) y usa los atajos por defecto de nvim-tree.
 
 ---
 
 ### Búsqueda y Navegación
 
-#### **Telescope**
-Buscador fuzzy para archivos, texto y más.
+#### **Snacks Picker**
+Buscador fuzzy de `snacks.nvim` para archivos, texto y más. Reemplazó a Telescope (mismos atajos) y también se usa para `vim.ui.select`.
 
 **Uso básico:**
 - `<leader>pf` - Buscar archivos en proyecto
-- `Ctrl+p` - Buscar archivos de Git
+- `Ctrl+p` - Buscar archivos trackeados por Git
 - `<leader>ps` - Búsqueda de texto en vivo
 
-**Búsquedas avanzadas (incluyen archivos ocultos):**
-- `<leader>ff` - Live grep con todos los filtros
-- `<leader>fg` - Live grep (incluye ocultos, simple)
-- `<leader>gg` - Buscar palabra bajo cursor (simple)
-- `<leader>gw` - Buscar palabra bajo cursor (con filtros)
-- `<leader>fe` - Búsqueda avanzada con exclusiones interactivas
+**Búsquedas avanzadas:**
+- `<leader>ff` - Live grep en el directorio de trabajo
+- `<leader>fg` - Live grep
+- `<leader>gg` / `<leader>gw` - Buscar palabra bajo cursor
+- `<leader>fe` - Búsqueda con exclusiones: pide el término y patrones extra a excluir (separados por coma)
+
+Todas las búsquedas incluyen archivos ocultos e ignorados por git, excepto `.git`, `.venv`, `build` y `.cache` (y `*.hex` en el grep).
 
 #### **Harpoon**
 Navegación rápida entre archivos marcados.
@@ -225,12 +248,17 @@ Integración de FZF para búsquedas rápidas.
 ### LSP y Autocompletado
 
 #### **Mason + LSP Config**
-Gestión de Language Servers (Lua, C/C++, CMake, CSS, HTML).
+Gestión de Language Servers: Lua (`lua_ls`), C/C++ (`clangd`), CSS (`cssls`), HTML (`html`), LaTeX (`texlab`) y Kotlin (`kotlin_language_server`). CMake queda comentado en `lua/plugins/lsp-config.lua` hasta que se necesite.
 
 **Uso:**
 - `K` - Documentación (hover)
 - `gd` / `<leader>gd` - Ir a definición
 - `gr` - Mostrar referencias
+- `gi` - Ir a implementación
+- `<leader>rn` - Renombrar símbolo
+- `<leader>ca` - Code actions
+- `[d` / `]d` - Diagnóstico anterior / siguiente
+- `<leader>d` - Ver diagnóstico en ventana flotante
 
 #### **nvim-cmp**
 Motor de autocompletado inteligente.
@@ -244,13 +272,31 @@ Motor de autocompletado inteligente.
 - `Ctrl+e` - Cerrar menú
 
 #### **CoC (Conquer of Completion)**
-Motor LSP alternativo con clangd.
+**Deshabilitado** (`enabled = false` en `lua/plugins/neoclide.lua`): el LSP lo maneja `nvim-lspconfig`. Se conserva la configuración (con `coc-clangd`) por si se quiere volver a usar.
+
+---
+
+### Kotlin / Android (Gradle)
+
+Soporte para proyectos Android/Kotlin sin abrir Android Studio.
+
+**LSP:**
+- `kotlin_language_server` se instala solo con Mason.
+- Para ahorrar memoria, se detiene cuando no quedan buffers `.kt` abiertos o tras 5 minutos sin actividad, y vuelve a arrancar solo al entrar o editar un archivo Kotlin.
+- JDK: si no hay `java` en el `PATH`, se usa el de Android Studio (ver [Configuración de Neovim](#configuración-de-neovim)).
+
+**Build con Gradle (`lua/config/gradle.lua`):**
+- Corre `./gradlew` de forma asíncrona desde la raíz del proyecto (busca `gradlew` hacia arriba desde el archivo actual).
+- Muestra la salida en vivo en un split inferior ("Gradle Output").
+- Informa el progreso con Fidget: tarea actual y cuántas van.
+- Los errores y warnings del compilador de Kotlin quedan en el quickfix **y** como diagnósticos en los buffers (se navegan con `[d` / `]d` igual que los del LSP). Si hay errores, se abre Trouble con la lista.
 
 **Uso:**
-- `Tab/Shift+Tab` - Navegar autocompletado
-- `Enter` - Confirmar
-- `gd` - Ir a definición
-- `K` - Documentación
+- `<leader>Kb` / `:GradleBuild` - `./gradlew build`
+- `<leader>Kt` - Pide una tarea (por defecto `assembleDebug`) y la corre
+- `:GradleTask <tarea>` - Corre una tarea puntual (ej: `:GradleTask :app:compileDebugKotlin`)
+- `:GradleCancel` - Cancela el build en curso
+- `<leader>Ke` - Ver errores del último build en Trouble
 
 ---
 
@@ -299,10 +345,10 @@ Resalta y elimina espacios en blanco.
 - Resalta espacios al final de líneas
 
 #### **Treesitter**
-Resaltado de sintaxis avanzado.
+Resaltado de sintaxis avanzado, más `nvim-treesitter-context` (deja fija arriba la función o bloque en el que estás).
 
-**Lenguajes soportados:**
-- Python, Lua, C, JavaScript, CMake, YAML
+**Lenguajes instalados:**
+- Python, Lua, C, JavaScript, CMake, YAML, Kotlin, Groovy
 
 ---
 
@@ -330,13 +376,13 @@ Plegado avanzado de docstrings de Python.
 
 #### **VimTeX**
 
-Editor LaTeX con compilación automática y visualización en Okular.
+Editor LaTeX con compilación automática y visualización en Zathura.
 
 **Características:**
 
 - Compilación continua con latexmk
 - Archivos auxiliares en carpeta `build/`
-- Sincronización bidireccional con Okular
+- Sincronización bidireccional con Zathura (SyncTeX + `nvr`)
 - Detección automática de la raíz del proyecto
 
 **Uso básico:**
@@ -352,17 +398,17 @@ Editor LaTeX con compilación automática y visualización en Okular.
 1. Presiona `<leader>ll` para iniciar
 2. latexmk se queda escuchando cambios en todos los archivos `.tex` del proyecto
 3. Cada vez que guardas (`Ctrl+s`), latexmk detecta el cambio y recompila automáticamente
-4. El PDF se actualiza automáticamente en Okular sin necesidad de reabrir
+4. El PDF se actualiza automáticamente en Zathura sin necesidad de reabrir
 5. Usa `<leader>lk` para detener la compilación continua cuando termines
 
 **Visualización:**
 
-- `<leader>lv` - Abrir PDF en Okular (busca automáticamente en build/)
+- `<leader>lv` - Abrir PDF en Zathura en la posición actual (busca automáticamente en build/)
   - Detecta el archivo principal del proyecto automáticamente
   - Funciona desde archivos secundarios (no necesitas estar en el main.tex)
   - Si no encuentra el PDF específico, busca cualquier PDF en build/ como fallback
   - **Tip:** Para proyectos multi-archivo, agrega `% !TEX root = main.tex` al inicio de archivos secundarios
-- Click en PDF (Shift+Click) - Sincroniza Okular → Neovim
+- `Ctrl+Click` en el PDF - Salta a esa línea en Neovim (inverse search, requiere `nvr`)
 
 **Navegación:**
 
@@ -493,7 +539,7 @@ Los diagnósticos aparecen como:
 **Configuración:**
 - ChkTeX se configura en `~/.chktexrc` (para silenciar warnings molestos)
 - texlab se configura en `lua/plugins/lsp-config.lua`
-- Documentación completa: `docs/LATEX_SETUP.md`
+- VimTeX, Zathura y los comandos `:LaTeX*` se configuran en `lua/plugins/latex.lua`
 
 ---
 
@@ -558,9 +604,30 @@ Barra de pestañas para buffers.
 - `Shift+Tab` - Buffer anterior
 - `<leader>c` - Cerrar buffer
 
+#### **Tema, statusline y efectos**
+Sin atajos propios; se configuran en `lua/plugins/`:
+- **Catppuccin** - Tema de colores (atenúa las ventanas inactivas)
+- **Lualine** - Statusline con la ruta completa del archivo
+- **Alpha** - Dashboard de inicio con accesos a proyectos (sobreescribibles en `lua/local/dashboard_buttons.lua`)
+- **hlchunk.nvim** - Resaltado de bloques de indentación
+- **smear-cursor.nvim** y **SmoothCursor.nvim** - Animaciones del cursor
+- **tiny-glimmer.nvim** - Destello al copiar y pegar
+- **todo-comments.nvim** - Resalta `TODO`, `FIXME`, `NOTE`, etc.
+- **Íconos para Zephyr** (`icons-zephyr.lua`) - Íconos propios para `CMakeLists.txt`, `prj.conf` y otros archivos de Zephyr
+
 ---
 
 ### Utilidades
+
+#### **Trouble**
+Panel con la lista de diagnósticos o del quickfix, más cómodo que `:copen`.
+
+**Uso:**
+- `<leader>xx` - Diagnósticos del proyecto
+- `<leader>xq` - Quickfix (ahí caen los errores de Gradle)
+
+#### **Fidget**
+Muestra el progreso del LSP (indexación, carga) y de los builds de Gradle con un spinner en la esquina inferior derecha. Sin atajos.
 
 #### **Translate.nvim**
 Traducción de texto con Google Translate.
@@ -602,35 +669,26 @@ Ejecuta el script `./scripts/checker` en el proyecto oxycontroller.
   - Presiona `q` o `Esc` para cerrar
   - Ejecuta: `./scripts/checker -k <archivo_actual>`
 
-#### **Markdown Preview**
-Vista previa de Markdown en navegador con actualización en vivo.
+#### **Render Markdown**
+Renderiza el Markdown dentro del mismo buffer (`render-markdown.nvim`), sin navegador ni Node.js: títulos con íconos y color, tablas formateadas, bloques de código con fondo, listas y checkboxes. Las imágenes embebidas se muestran con el módulo `image` de snacks.nvim.
 
 **Características:**
-- Vista previa en tiempo real mientras editas
-- Se actualiza automáticamente al guardar
-- Soporta sintaxis de GitHub-flavored Markdown
-- Se abre en http://127.0.0.1:8888
+- Se renderiza en modo normal y de comandos; en modo insert se ve el Markdown crudo para editar
+- Solo se activa en archivos `.md`
 
 **Uso (solo en archivos .md):**
-- `<leader>lv` - Abrir vista previa en navegador
-- `<leader>lk` - Detener vista previa
-- `<leader>lt` - Alternar vista previa (toggle)
+- `<leader>lv` - Activar/desactivar el renderizado
+- `:RenderMarkdown toggle` - Lo mismo, como comando
 
-**Comandos alternativos:**
-- `:MarkdownPreview` - Abrir vista previa
-- `:MarkdownPreviewStop` - Detener vista previa
-- `:MarkdownPreviewToggle` - Alternar vista previa
-
-**Nota:** Los atajos `<leader>l*` funcionan igual que LaTeX para facilitar la memorización. El atajo se adapta automáticamente según el tipo de archivo (.tex o .md).
+**Nota:** `<leader>lv` se comparte con LaTeX para facilitar la memorización: en `.tex` abre el PDF y en `.md` alterna el renderizado.
 
 #### **Snacks.nvim**
-Colección de plugins de calidad de vida (40+ módulos).
+Colección de plugins de calidad de vida (40+ módulos). Además del picker (ver [Snacks Picker](#snacks-picker)):
 
 **Características principales:**
 
-**Marks visuales:**
-- Indicadores de marcas en la columna izquierda
-- `<leader>m` - Navegador de marcas
+**Marks:**
+- `<leader>m` - Navegador de marcas (los indicadores en la columna los pone marks.nvim)
 
 **Notificaciones:**
 - Sistema de notificaciones mejorado
@@ -671,6 +729,8 @@ Emojis animados en pantalla (diversión).
 - `<leader>dd` - 30 💜
 - `<leader>dk` - Eliminar todos
 
+**Nota:** en archivos Python, `<leader>da` alterna los docstrings (atajo local del buffer) en vez de lanzar los emojis.
+
 ---
 
 ## Atajos de Teclado
@@ -679,12 +739,14 @@ Emojis animados en pantalla (diversión).
 
 | Atajo | Acción |
 |-------|--------|
-| `Ctrl+n` | Abrir/cerrar Neo-tree |
+| `Ctrl+n` | Abrir/cerrar nvim-tree |
 | `<leader>pf` | Buscar archivos |
+| `Ctrl+p` | Buscar archivos de Git |
+| `<leader>ps` | Buscar texto (live grep) |
 | `<leader>a` | Marcar en Harpoon |
 | `Ctrl+e` | Menú Harpoon |
 | `<leader>1-6` | Saltar a archivo marcado |
-| `Ctrl+Arrow` | Moverse entre ventanas |
+| `Ctrl+h/j/k/l` | Moverse entre ventanas |
 | `Alt+Arrow` | Intercambiar ventanas (swap) |
 | `Ctrl+Shift+Arrow` | Redimensionar ventanas |
 | `<leader>w` | Selector visual de ventanas |
@@ -785,21 +847,32 @@ Emojis animados en pantalla (diversión).
 | `K` | Documentación |
 | `gd` / `<leader>gd` | Ir a definición |
 | `gr` | Ver referencias |
+| `gi` | Ir a implementación |
+| `<leader>rn` | Renombrar símbolo |
+| `<leader>ca` | Code actions |
+| `[d` / `]d` | Diagnóstico anterior / siguiente |
+| `<leader>d` | Ver diagnóstico flotante |
 | `Tab` | Siguiente sugerencia |
 | `Shift+Tab` | Sugerencia anterior |
 | `Enter` | Confirmar |
+
+### Kotlin / Gradle
+
+| Atajo | Acción |
+|-------|--------|
+| `<leader>Kb` | `./gradlew build` |
+| `<leader>Kt` | Correr una tarea de Gradle (pide cuál) |
+| `<leader>Ke` | Ver errores del build en Trouble |
 
 ### Markdown
 
 | Atajo | Acción |
 |-------|--------|
-| `<leader>lv` | Abrir vista previa en navegador |
-| `<leader>lk` | Detener vista previa |
-| `<leader>lt` | Alternar vista previa |
+| `<leader>lv` | Activar/desactivar el renderizado en el buffer |
 
-**Nota:** Los atajos `<leader>l*` son compartidos con LaTeX para facilitar la memorización:
-- En archivos `.tex` → `<leader>lv` abre el PDF en Okular
-- En archivos `.md` → `<leader>lv` abre la vista previa en el navegador
+**Nota:** `<leader>lv` se comparte con LaTeX para facilitar la memorización:
+- En archivos `.tex` → abre el PDF en Zathura
+- En archivos `.md` → alterna el renderizado de render-markdown
 
 ### Utilidades
 
@@ -808,6 +881,8 @@ Emojis animados en pantalla (diversión).
 | `<leader>rr` | Recargar configuración completa de Neovim |
 | `<leader>cc` | Code checker (oxycontroller) |
 | `<leader>fz` | FZF Files |
+| `<leader>xx` | Diagnósticos (Trouble) |
+| `<leader>xq` | Quickfix (Trouble) |
 
 ### Snacks.nvim
 
@@ -830,6 +905,15 @@ Emojis animados en pantalla (diversión).
 :Mason                " Gestor de LSP
 :TranslateHelp        " Ayuda de traducción
 :PythonDocHelp        " Ayuda de docstrings
+:LaTeXHelp            " Ayuda de LaTeX
+:Trouble diagnostics  " Panel de diagnósticos
+```
+
+### Gradle
+```vim
+:GradleBuild          " ./gradlew build
+:GradleTask <tarea>   " ./gradlew <tarea> (ej: assembleDebug)
+:GradleCancel         " Cancelar el build en curso
 ```
 
 ### Recargar Configuración
