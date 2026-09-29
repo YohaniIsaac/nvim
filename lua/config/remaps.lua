@@ -318,7 +318,7 @@ vim.keymap.set("n", "<leader>fz", ":Files<CR>",
     { noremap = true, silent = true, desc = 'FZF: Find files' })
 
 -- ============================================
--- GIT - FUGITIVE AND LAZYGIT
+-- GIT - FUGITIVE
 -- ============================================
 local git_opts = { noremap = true, silent = true }
 
@@ -328,13 +328,6 @@ vim.keymap.set("n", "<leader>gs", ":Git<CR>",
 
 vim.keymap.set("n", "<leader>gb", ":Git branch<CR>",
     vim.tbl_extend('force', git_opts, { desc = "Git branches (Fugitive)" }))
-
--- LazyGit
-vim.keymap.set("n", "<leader>fw", ":LazyGit<CR>",
-    vim.tbl_extend('force', git_opts, { desc = "Open LazyGit" }))
-
-vim.keymap.set("n", "<leader>gl", ":LazyGit<CR>",
-    vim.tbl_extend('force', git_opts, { desc = "Open LazyGit (alt)" }))
 
 -- Git Blame Float (visual selection)
 vim.keymap.set("v", "<leader>gv", function()

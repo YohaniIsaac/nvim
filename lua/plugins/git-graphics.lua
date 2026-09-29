@@ -13,17 +13,6 @@ return {
     },
 
     -- ============================================
-    -- LAZYGIT.NVIM - GRAPHICAL GIT INTERFACE
-    -- ============================================
-    {
-        "kdheepak/lazygit.nvim",
-        cmd = { "LazyGit" }, -- Only load the plugin when you run the LazyGit command
-        dependencies = { "nvim-lua/plenary.nvim" },
-        config = function()
-        end,
-    },
-
-    -- ============================================
     -- DIFFVIEW.NVIM - MULTI-FILE DIFF WITH FILE PANEL
     -- ============================================
     {

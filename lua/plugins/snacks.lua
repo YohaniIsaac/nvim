@@ -146,11 +146,6 @@ return {
         -- ============================================
         -- GIT INTEGRATION
         -- ============================================
-        lazygit = {
-            enabled = true,
-            configure = true, -- Auto-configure colorscheme
-        },
-
         gitbrowse = {
             enabled = true,
         },

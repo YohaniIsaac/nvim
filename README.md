@@ -34,7 +34,6 @@
   - [Git](#git)
     - [Vim Fugitive](#vim-fugitive)
     - [Diff / Resolución de conflictos](#diff--resolución-de-conflictos)
-    - [LazyGit](#lazygit)
     - [Git Blame](#git-blame)
   - [Apariencia](#apariencia)
     - [Barbar](#barbar)
@@ -529,13 +528,6 @@ Vista multi-archivo: panel lateral con la lista de archivos cambiados (working t
 - `<leader>gq` - Cerrar Diffview
 - Dentro del panel de archivos: `Enter` para abrir el diff de ese archivo, `j`/`k` para navegar la lista, `]c`/`[c` para saltar entre hunks dentro del diff
 
-#### **LazyGit**
-Interfaz gráfica de Git.
-
-**Uso:**
-- `<leader>fw` - Abrir LazyGit
-- `<leader>gl` - Abrir LazyGit (alternativo)
-
 #### **Git Blame**
 Muestra información de Git blame inline y en ventana flotante.
 
@@ -751,7 +743,6 @@ Emojis animados en pantalla (diversión).
 
 | Atajo | Acción |
 |-------|--------|
-| `<leader>fw` | LazyGit |
 | `<leader>gs` | Git status |
 | `<leader>gb` | Ver ramas |
 | `<leader>gv` (visual) | Git blame flotante |
@@ -873,7 +864,6 @@ Emojis animados en pantalla (diversión).
 ### Git
 ```vim
 :Git                  " Fugitive
-:LazyGit              " LazyGit
 ```
 
 ### Formateo
