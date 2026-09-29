@@ -75,7 +75,7 @@ return {
             -- ============================================
             -- AUXILIARY FUNCTIONS
             -- ============================================
-            -- Open PDF in Okular (search in build/ from the project root)
+            -- Open PDF in Zathura (search in build/ from the project root)
             local function open_pdf_zathura()
                 -- Using VimTeX variables to get the project root
                 local vimtex_data = vim.b.vimtex
@@ -294,7 +294,7 @@ return {
 COMPILACIÓN Y VISUALIZACIÓN:
   <leader>ll    - Iniciar compilación continua
   <leader>lc    - Limpiar archivos auxiliares
-  <leader>lv    - Abrir PDF en Okular (busca en build/)
+  <leader>lv    - Abrir PDF en Zathura (busca en build/)
   <leader>lk    - Detener compilación
   :VimtexView   - Comando alternativo para ver PDF
 
@@ -329,8 +329,8 @@ SNIPPETS:
   sec  - Sección
 
 SINCRONIZACIÓN:
-  - <leader>lv sincroniza tu posición actual con Okular
-  - Shift+Click en Okular → salta a línea en Neovim (requiere nvr)
+  - <leader>lv sincroniza tu posición actual con Zathura
+  - Ctrl+Click en Zathura → salta a línea en Neovim (requiere nvr)
 
 NOTA: El PDF se busca en build/ o en la raíz del proyecto
 ]]
@@ -590,7 +590,7 @@ Conclusiones.
 📋 Log file:           %s
    Existe: %s
 
-🔧 Okular instalado:   %s
+🔧 Zathura instalado:  %s
 🔧 latexmk instalado:  %s
 🔧 texlab instalado:   %s
 🔧 chktex instalado:   %s

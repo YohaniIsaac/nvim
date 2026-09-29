@@ -507,7 +507,7 @@ vim.api.nvim_create_autocmd("FileType", {
 
         vim.keymap.set('n', '<leader>lv', function()
             _G.latex_open_pdf_zathura()
-        end, vim.tbl_extend('force', opts, { desc = 'LaTeX: Ver PDF en Okular' }))
+        end, vim.tbl_extend('force', opts, { desc = 'LaTeX: Ver PDF en Zathura' }))
 
         -- NAVIGATION AND INFO
 
