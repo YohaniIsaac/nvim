@@ -56,14 +56,23 @@ return {
         -- ============================================
         -- DASHBOARD BUTTONS
         -- ============================================
-        -- Default buttons (for work environment)
-        local default_buttons = {
-            dashboard.button("󰇘", "  Oxycontroller", ":NvimTreeOpen /home/yt/git/oxycontroller <CR>"),
-            dashboard.button("󰇘", "  Zephyr innovex", ":NvimTreeOpen /home/yt/git/zephyr_innovex <CR>"),
-            dashboard.button("󰇘", "  App Console", ":NvimTreeOpen /home/yt/git/app_console <CR>"),
-            dashboard.button("󰇘", "  Git Proyects", ":NvimTreeOpen /home/yt/git <CR>"),
-            dashboard.button("󰇘", "  Neovim config", ":NvimTreeOpen /home/yt/.config/nvim <CR>"),
+        -- Default buttons: only the projects that exist on this machine are shown,
+        -- so the same config works at work and at home
+        local projects = {
+            { "  Oxycontroller",  "~/git/oxycontroller" },
+            { "  App Console",    "~/git/app_console" },
+            { "  Git Proyects",   "~/git" },
+            { "  Personal git",   "~/personal-git" },
+            { "  Neovim config",  "~/.config/nvim" },
         }
+        local default_buttons = {}
+        for _, p in ipairs(projects) do
+            local dir = vim.fn.expand(p[2])
+            if vim.fn.isdirectory(dir) == 1 then
+                table.insert(default_buttons,
+                    dashboard.button("󰇘", p[1], ":NvimTreeOpen " .. vim.fn.fnameescape(dir) .. " <CR>"))
+            end
+        end
 
         -- Try to load local configuration
         local buttons = default_buttons
