@@ -22,7 +22,7 @@
   - [Kotlin / Android (Gradle)](#kotlin--android-gradle)
   - [Edición de Código](#edición-de-código)
     - [Búsqueda y Reemplazo](#búsqueda-y-reemplazo)
-    - [Comment.nvim](#commentnvim)
+    - [Comentarios (gc)](#comentarios-gc)
     - [Conform](#conform)
     - [Better Whitespace](#better-whitespace)
     - [Treesitter](#treesitter)
@@ -332,11 +332,14 @@ Buscar y reemplazar palabras con confirmación interactiva.
 4. Presiona Enter
 5. Confirma cada reemplazo con `y` o `n`
 
-#### **Comment.nvim**
-Comentar/descomentar código fácilmente.
+#### **Comentarios (gc)**
+Comentar/descomentar código. Sin plugin: Neovim 0.10+ trae el operador `gc`.
 
 **Uso:**
-- `gc` - Toggle comentario (modo normal/visual)
+- `gcc` - Toggle comentario de la línea
+- `gc` + movimiento (`gcip`, `gc3j`…) o `gc` en modo visual - Toggle de las líneas que cubre
+
+C y C++ comentan con `/* … */` en vez de `//` (`lua/plugins/comment.lua`).
 
 #### **Conform**
 Formateo automático de código (clang-format para C/C++).
