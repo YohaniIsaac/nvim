@@ -175,17 +175,29 @@ El árbol sigue al archivo abierto (`update_focused_file`) y usa los atajos por 
 Buscador fuzzy de `snacks.nvim` para archivos, texto y más. Reemplazó a Telescope (mismos atajos) y también se usa para `vim.ui.select`.
 
 **Uso básico:**
-- `<leader>pf` - Buscar archivos en proyecto
-- `Ctrl+p` - Buscar archivos trackeados por Git
+- `<leader>pf` - Buscar archivos por nombre, partiendo del directorio desde donde abriste nvim
+- `Ctrl+p` - Buscar archivos trackeados por Git (siempre desde la raíz del repo)
 - `<leader>ps` - Búsqueda de texto en vivo
 
 **Búsquedas avanzadas:**
-- `<leader>ff` - Live grep en el directorio de trabajo
-- `<leader>fg` - Live grep
+- `<leader>ff` / `<leader>fg` - Live grep (igual que `<leader>ps`)
 - `<leader>gg` / `<leader>gw` - Buscar palabra bajo cursor
 - `<leader>fe` - Búsqueda con exclusiones: pide el término y patrones extra a excluir (separados por coma)
 
-Todas las búsquedas incluyen archivos ocultos e ignorados por git, excepto `.git`, `.venv`, `build` y `.cache` (y `*.hex` en el grep).
+Todas las búsquedas **de texto** (`ps`, `ff`, `fg`, `gg`, `gw`, `fe`) parten de la raíz del repo git que contiene el buffer actual, aunque hayas abierto nvim desde una subcarpeta. Fuera de un repo usan el directorio actual. Incluyen archivos ocultos e ignorados por git, excepto `.git`, `.venv`, `build` y `.cache` (y `*.hex` en el grep).
+
+**Símbolos y referencias (necesitan LSP):**
+- `<leader>fs` - Símbolos (funciones, clases…) del archivo actual
+- `<leader>fS` - Buscar un símbolo por nombre en todo el repo, sin estar parado sobre él (solo muestra símbolos dentro del repo, no la librería estándar que devuelve lua_ls)
+- `<leader>fr` - Referencias del símbolo bajo el cursor en un picker con vista previa (alternativa a `grr`, que usa quickfix)
+
+Estas tres solo funcionan con un LSP adjunto al buffer (hoy: Lua, C/C++, CSS, HTML, LaTeX, Kotlin). Sin LSP avisan y no abren nada: usa la búsqueda de texto.
+
+Nota sobre Kotlin: `kotlin_language_server` responde `workspace/symbol` sin la posición (`range`) de cada símbolo y eso hacía fallar a snacks con `attempt to index field 'range'`. `lua/plugins/snacks.lua` lo parchea al abrir estos pickers: si falta la posición, ubica la declaración buscando el nombre en el archivo (`fun`/`class`/`val`… primero, luego la primera aparición). Es una heurística: en casos raros puede caer en otra línea del mismo archivo.
+
+**Buscar una función (definición y llamadas):**
+- Con LSP, cursor sobre el nombre: `gd` salta a la definición y `grr` lista la definición más todas las llamadas del proyecto (quickfix; `]q` / `[q` para recorrerla, `<leader>xq` para verla en Trouble). `gr` hace lo mismo pero espera 1 s porque existen `grr`, `gra`, etc.
+- Sin LSP (Python, Java, shell…): `<leader>gg` con el cursor sobre el nombre, o `<leader>ps` y escribirlo (`def nombre` para ver solo definiciones). Es búsqueda de texto: incluye comentarios y funciones homónimas.
 
 #### **Harpoon**
 Navegación rápida entre archivos marcados.
@@ -552,6 +564,7 @@ Herramienta Git integrada.
 Comandos para comparar revisiones y resolver conflictos de merge/rebase con vistas verticales sincronizadas (scroll y cursor bindeados) y sin folds (siempre se ve el archivo completo).
 
 **Uso:**
+- `<leader>gf` - Diff rápido del archivo actual contra `HEAD` en una pestaña nueva a pantalla completa: a la izquierda la versión `HEAD` (solo lectura), a la derecha tu buffer (editable, incluye cambios sin guardar). Con soft wrap en ambos paneles (`linebreak`, `breakindent`, marcador `↪ `), pensado para líneas largas como las de markdown. Se cierra con `q` o volviendo a pulsar `<leader>gf`
 - `<leader>gr` - Pide una revisión (por defecto `upstream/dev`) y abre un diff vertical del archivo actual contra ella
 - `<leader>gU` - Diff vertical rápido del archivo actual contra `upstream/dev`
 - `<leader>gH` - Carga la versión `HEAD` del archivo actual en el buffer (útil antes de diffear si hay cambios sin commitear)
@@ -559,6 +572,8 @@ Comandos para comparar revisiones y resolver conflictos de merge/rebase con vist
 - `zR` - Desplegar todos los folds en la ventana de diff actual (ya aplicado automáticamente al entrar en modo diff)
 
 Nota: `Gvdiffsplit` diffea solo el buffer/archivo actual, no todos los archivos modificados a la vez. Para ver todos los cambios del repo, usa Diffview (abajo).
+
+Nota sobre `<leader>gf` y el soft wrap: el modo diff apaga `wrap` por su cuenta, así que la tecla lo vuelve a activar en los dos paneles. Para que los paneles sigan alineados también desactiva `smoothscroll`, quita la columna de signos y de folds, y iguala el ancho de texto de ambos lados (con un ancho total impar un panel queda 1 columna más angosto). Límite que no se puede arreglar con el diff nativo: Neovim alinea los paneles por número de línea, no por fila de pantalla. Si un párrafo cambiado ocupa distinto número de filas en cada lado, lo que viene debajo queda desfasado verticalmente dentro de la pantalla. Al hacer scroll, las primeras líneas visibles vuelven a coincidir. Si el desfase molesta, `:windo set nowrap` en esa pestaña lo elimina. `<leader>gf` solo funciona con archivos que ya existen en `HEAD` (avisa si es nuevo o no está versionado).
 
 Nota: `<leader>gd` está reservado para "ir a definición" (LSP), no para diff — por eso este comando vive en `<leader>gr`.
 
@@ -738,7 +753,10 @@ Emojis animados en pantalla (diversión).
 | `Ctrl+n` | Abrir/cerrar nvim-tree |
 | `<leader>pf` | Buscar archivos |
 | `Ctrl+p` | Buscar archivos de Git |
-| `<leader>ps` | Buscar texto (live grep) |
+| `<leader>ps` | Buscar texto (live grep, desde la raíz del repo) |
+| `<leader>fs` | Símbolos del archivo actual (LSP) |
+| `<leader>fS` | Buscar símbolo por nombre en todo el repo (LSP) |
+| `<leader>fr` | Referencias del símbolo bajo el cursor (LSP, picker) |
 | `<leader>a` | Marcar en Harpoon |
 | `Ctrl+e` | Menú Harpoon |
 | `<leader>1-6` | Saltar a archivo marcado |
@@ -786,7 +804,7 @@ Emojis animados en pantalla (diversión).
 | `Tab+Tab` | Siguiente buffer |
 | `Shift+Tab` | Buffer anterior |
 | `<leader>c` | Cerrar buffer |
-| `<leader>bd` | Cerrar buffer (alternativo) |
+| `<leader>bd` | Cerrar buffer sin romper el layout de ventanas (snacks) |
 | `<leader>bn` | Cerrar buffer y abrir siguiente |
 
 ### Terminal
@@ -804,6 +822,7 @@ Emojis animados en pantalla (diversión).
 | `<leader>gs` | Git status |
 | `<leader>gb` | Ver ramas |
 | `<leader>gv` (visual) | Git blame flotante |
+| `<leader>gf` | Diff rápido archivo actual vs HEAD (pestaña completa, soft wrap; `q` o la misma tecla cierra) |
 | `<leader>gr` | Diff archivo actual contra revisión (pide input) |
 | `<leader>gU` | Diff archivo actual contra `upstream/dev` |
 | `<leader>gH` | Cargar versión HEAD del archivo actual |

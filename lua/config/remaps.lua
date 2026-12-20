@@ -85,7 +85,8 @@ vim.api.nvim_set_keymap('v', '<C-v>', '"+p', { noremap = true, silent = true }) 
 vim.keymap.set("n", "<S-Tab>", vim.cmd.bprevious)                               -- Go to previous buffer
 
 -- Buffer management
-vim.keymap.set("n", "<Leader>bd", ":bdelete<CR>", { noremap = true, silent = true, desc = "Close current buffer" })
+-- NOTE: <Leader>bd is defined in lua/plugins/snacks.lua (Snacks.bufdelete keeps the window layout).
+-- It used to be duplicated here with a plain :bdelete, which silently overrode the snacks one.
 vim.keymap.set("n", "<Leader>bn", ":bdelete<CR>:bnext<CR>", { noremap = true, silent = true, desc = "Close current buffer and open next" })
 
 -- ============================================
@@ -363,6 +364,112 @@ end, vim.tbl_extend('force', git_opts, { desc = "Diff current file against a rev
 -- Quick diff current file against upstream/dev
 vim.keymap.set("n", "<leader>gU", ":Gvdiffsplit upstream/dev<CR>",
     vim.tbl_extend('force', git_opts, { desc = "Diff current file against upstream/dev" }))
+
+-- Quick full-screen diff of the CURRENT file against HEAD, in its own tab.
+--   left  = HEAD version (read-only, Fugitive)
+--   right = your buffer (editable, includes unsaved edits)
+-- Soft wrap is forced ON in both panes: diff mode turns 'wrap' off by itself, which makes long
+-- lines (markdown paragraphs, etc.) run off-screen. Press the same key (or q) to close the tab.
+local function file_diff_head()
+    -- Same key again = close (the tab is tagged with a tab-local variable)
+    if vim.t.file_diff then
+        vim.cmd("tabclose")
+        return
+    end
+
+    local file = vim.api.nvim_buf_get_name(0)
+    if file == "" or vim.bo.buftype ~= "" then
+        vim.notify("Quick diff: this buffer is not a regular file", vim.log.levels.WARN)
+        return
+    end
+
+    -- Untracked / newly added file: there is no HEAD version, so Fugitive would only print a
+    -- "fatal: path ... not in" message and leave an empty left pane
+    local dir, name = vim.fn.fnamemodify(file, ":h"), vim.fn.fnamemodify(file, ":t")
+    local in_head = vim.system({ "git", "-C", dir, "cat-file", "-e", "HEAD:./" .. name }):wait()
+    if in_head.code ~= 0 then
+        vim.notify("Quick diff: " .. name .. " is not in HEAD (untracked, new, or not a git repo)",
+            vim.log.levels.WARN)
+        return
+    end
+
+    local orig_buf = vim.api.nvim_get_current_buf()
+    local cursor = vim.api.nvim_win_get_cursor(0)
+
+    vim.cmd("tabedit %")
+    vim.t.file_diff = true
+
+    -- Untracked file / not a git repo: Fugitive either throws or just prints a message and
+    -- leaves no diff -> undo the tab and say why
+    local ok, err = pcall(vim.cmd, "Gvdiffsplit HEAD")
+    local tab = vim.api.nvim_get_current_tabpage()
+    local diff_wins = vim.tbl_filter(function(win)
+        return vim.wo[win].diff
+    end, vim.api.nvim_tabpage_list_wins(tab))
+    if not ok or #diff_wins < 2 then
+        vim.cmd("tabclose")
+        vim.notify("Quick diff: no HEAD version to compare with (untracked file or not a git repo?)"
+            .. (ok and "" or ("\n" .. tostring(err))), vim.log.levels.WARN)
+        return
+    end
+
+    local bufs = {}
+    for _, win in ipairs(diff_wins) do
+        vim.wo[win].wrap = true
+        vim.wo[win].linebreak = true     -- break at word boundaries
+        vim.wo[win].breakindent = true
+        vim.wo[win].showbreak = "↪ "     -- same marker as the markdown ftplugin
+        vim.wo[win].signcolumn = "no"    -- identical gutters in both panes (see width fix below)
+        vim.wo[win].foldcolumn = "0"
+        -- 'scrollbind' syncs the top LINE but not the offset inside a wrapped line (skipcol),
+        -- so smooth scrolling would shift one pane by a few rows relative to the other
+        vim.wo[win].smoothscroll = false
+        vim.api.nvim_win_call(win, function()
+            vim.fn.winrestview({ skipcol = 0 })
+        end)
+        local buf = vim.api.nvim_win_get_buf(win)
+        bufs[#bufs + 1] = buf
+        vim.keymap.set("n", "q", "<cmd>tabclose<CR>",
+            { buffer = buf, silent = true, desc = "Close quick diff tab" })
+        if buf == orig_buf then
+            vim.api.nvim_set_current_win(win)
+            pcall(vim.api.nvim_win_set_cursor, win, cursor)
+        end
+    end
+
+    -- Both panes must wrap at the same column, otherwise even UNCHANGED paragraphs wrap into a
+    -- different number of rows and everything below drifts. With an odd total width one pane is
+    -- 1 col narrower: give the wider one a foldcolumn (always empty here, context:999999).
+    -- Sign/fold columns were just zeroed in both, so only the leftover difference is added back.
+    local function text_width(win)
+        return vim.api.nvim_win_get_width(win) - vim.fn.getwininfo(win)[1].textoff
+    end
+    local a, b = diff_wins[1], diff_wins[2]
+    local delta = text_width(a) - text_width(b)
+    if delta > 0 then
+        vim.wo[a].foldcolumn = tostring(math.min(delta, 9))
+    elseif delta < 0 then
+        vim.wo[b].foldcolumn = tostring(math.min(-delta, 9))
+    end
+
+    -- The file buffer outlives the tab, so drop the buffer-local `q` once the tab is gone
+    vim.api.nvim_create_autocmd("TabClosed", {
+        callback = function()
+            if vim.api.nvim_tabpage_is_valid(tab) then
+                return false
+            end
+            for _, buf in ipairs(bufs) do
+                if vim.api.nvim_buf_is_valid(buf) then
+                    pcall(vim.keymap.del, "n", "q", { buffer = buf })
+                end
+            end
+            return true
+        end,
+    })
+end
+
+vim.keymap.set("n", "<leader>gf", file_diff_head,
+    vim.tbl_extend('force', git_opts, { desc = "Quick diff: current file vs HEAD (full-screen tab, soft wrap)" }))
 
 -- Load the HEAD version of the current file into the buffer (useful before diffing
 -- against another revision, to make sure you're comparing HEAD and not a dirty working tree)
